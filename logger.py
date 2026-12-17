@@ -1,6 +1,7 @@
 """Konfiguracja logowania aplikacji DataProcessor."""
 
 import logging
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 KATALOG_PROJEKTU = Path(__file__).resolve().parent
@@ -15,8 +16,17 @@ def konfiguruj_logger() -> None:
     konsola = logging.StreamHandler()
     konsola.setLevel(logging.INFO)
 
-    plik = logging.FileHandler(
-        KATALOG_LOGOW / "app.log", encoding="utf-8"
+    # plik = logging.FileHandler(KATALOG_LOGOW / "app.log", encoding="utf-8")
+    plik = RotatingFileHandler(
+        KATALOG_LOGOW / "app.log",
+
+        # rozmiar uruchamiający rotację (w bajtach)
+        maxBytes=500,
+
+        # maksymalna liczba plików archiwalnych
+        backupCount=3,
+
+        encoding="utf-8",
     )
     plik.setLevel(logging.DEBUG)
 

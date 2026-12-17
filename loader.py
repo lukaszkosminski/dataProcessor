@@ -1,9 +1,10 @@
 """Wczytywanie danych sprzedażowych z plików CSV."""
 
-from pathlib import Path
 import csv
-import pandas as pd
 import logging
+from pathlib import Path
+
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +74,7 @@ def wczytaj_dane(sciezka: Path) -> pd.DataFrame:
             sep=",", on_bad_lines="error", index_col=False,
         )
     except (OSError, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as blad:
+        logger.exception("Nie udało się wczytać pliku: %s", sciezka.name)
         raise BladWczytywania(f"Nie można wczytać pliku CSV: {blad}") from blad
     except ValueError as blad:
         raise BladWczytywania(f"Nieprawidłowy format CSV: {blad}") from blad
@@ -84,12 +86,16 @@ def wczytaj_dane(sciezka: Path) -> pd.DataFrame:
     brakujace = [kolumna for kolumna in WYMAGANE_KOLUMNY if kolumna not in dane.columns]
     dodatkowe = [kolumna for kolumna in dane.columns if kolumna not in WYMAGANE_KOLUMNY]
     if brakujace or dodatkowe:
+        logger.error(
+            "Niepoprawna struktura kolumn w pliku %s. Brakujące: %s; nieoczekiwane: %s",
+            sciezka.name, brakujace, dodatkowe,
+        )
         raise BladWczytywania(
             f"Niepoprawne kolumny. Brakujące: {brakujace or 'brak'}; "
             f"nieoczekiwane: {dodatkowe or 'brak'}."
         )
 
-        logger.info("wczytano %d rekordow, len(dane)))")
-        logger.debug("kolumny w pliku csv : %s", list(dane.columns))
-        # %d - liczba calkowita
+    # %d - liczba całkowita, %s - dowolna wartość jako tekst
+    logger.info("Wczytano %d rekordów", len(dane))
+    logger.debug("Kolumny w pliku CSV: %s", list(dane.columns))
     return dane.loc[:, list(WYMAGANE_KOLUMNY)].copy()
