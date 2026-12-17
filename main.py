@@ -12,6 +12,7 @@ from analyzer import analizuj_sprzedaz
 from exporter import BladEksportu, zapisz_odrzucone, zapisz_raport
 from loader import BladWczytywania, lista_plikow, wczytaj_dane
 from logger import konfiguruj_logger
+from monitor import pokaz_statystyki, rejestruj_operacje
 from validator import sprawdz_dane
 
 KATALOG_PROJEKTU = Path(__file__).resolve().parent
@@ -82,7 +83,11 @@ def wczytaj_w_menu(stan: dict) -> None:
         czas = time.perf_counter() - start
         # zapisanie wyniku pomiaru
         logger.info("Czas wczytywania: %.4f s", czas)
+
+        rejestruj_operacje("Wczytywanie")
+
     except BladWczytywania as blad:
+        rejestruj_operacje("Wczytywanie", sukces=False)
         logger.error("Błąd wczytywania: %s", blad)
         print(f"Błąd wczytywania: {blad}")
         return
@@ -122,6 +127,8 @@ def wykonaj_walidacje(stan: dict) -> None:
     wynik = sprawdz_dane(stan['dane'])
     stan['czas_walidacji'] = time.perf_counter() - poczatek
 
+    rejestruj_operacje("Walidacja")
+
     logger.info("Czas walidacji: %.4f s", stan['czas_walidacji'])
 
     stan['walidacja'] = wynik
@@ -159,6 +166,8 @@ def wykonaj_analize(stan: dict) -> None:
     poczatek = time.perf_counter()
     raport = analizuj_sprzedaz(stan['walidacja']['poprawne'])
     stan['czas_analizy'] = time.perf_counter() - poczatek
+
+    rejestruj_operacje("Analiza")
 
     logger.info("Czas analizy: %.4f s", stan['czas_analizy'])
 
@@ -223,11 +232,15 @@ def eksportuj_w_menu(stan: dict) -> None:
         else:
             zapisz_odrzucone(stan['walidacja']['odrzucone'], sciezka)
     except BladEksportu as blad:
+
+        rejestruj_operacje("Eksport", sukces=False)
+
         logger.error("Błąd eksportu do %s: %s", sciezka, blad)
         print(f"Błąd eksportu: {blad}")
         return
     logger.info("Zapisano plik: %s", sciezka)
     print(f"Zapisano plik: {sciezka}")
+    rejestruj_operacje("Eksport")
 
 
 def pokaz_podsumowanie(stan: dict) -> None:
@@ -291,15 +304,21 @@ def uruchom() -> None:
 
 if __name__ == "__main__":
     konfiguruj_logger()
+    logger.info("Uruchomiono aplikację DataProcessor")
+
     try:
-        logger.info("Uruchomiono aplikację DataProcessor")
         uruchom()
-        logger.info("Zakończono pracę aplikacji DataProcessor")
+
     except (KeyboardInterrupt, EOFError):
         logger.warning("Przerwano działanie aplikacji")
         print("\nPrzerwano działanie aplikacji.")
     except Exception:
         logger.exception("Nieoczekiwany błąd aplikacji")
         raise
+
+    finally:
+        pokaz_statystyki()
+
+        logger.info("Zakończono pracę aplikacji DataProcessor")
 
 
