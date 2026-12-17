@@ -3,6 +3,9 @@
 from pathlib import Path
 import csv
 import pandas as pd
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class BladWczytywania(ValueError):
@@ -55,6 +58,7 @@ def wczytaj_dane(sciezka: Path) -> pd.DataFrame:
         BladWczytywania: Gdy plik jest niedostępny, pusty, uszkodzony,
             nie ma wymaganych kolumn lub zawiera ich duplikaty.
     """
+    logger.info("rozpoczeto wczytywanie danych")
     try:
         if not sciezka.is_file():
             raise BladWczytywania(f"Nie znaleziono pliku: {sciezka}")
@@ -84,4 +88,8 @@ def wczytaj_dane(sciezka: Path) -> pd.DataFrame:
             f"Niepoprawne kolumny. Brakujące: {brakujace or 'brak'}; "
             f"nieoczekiwane: {dodatkowe or 'brak'}."
         )
+
+        logger.info("wczytano %d rekordow, len(dane)))")
+        logger.debug("kolumny w pliku csv : %s", list(dane.columns))
+        # %d - liczba calkowita
     return dane.loc[:, list(WYMAGANE_KOLUMNY)].copy()

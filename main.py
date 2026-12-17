@@ -3,20 +3,23 @@
 Uruchomienie: python main.py (bez argumentów wiersza poleceń).
 """
 
-from pathlib import Path
+import logging
 import re
 import time
-
-import pandas as pd
+from pathlib import Path
 
 from analyzer import analizuj_sprzedaz
 from exporter import BladEksportu, zapisz_odrzucone, zapisz_raport
 from loader import BladWczytywania, lista_plikow, wczytaj_dane
+from logger import konfiguruj_logger
 from validator import sprawdz_dane
 
 KATALOG_PROJEKTU = Path(__file__).resolve().parent
 KATALOG_DANYCH = KATALOG_PROJEKTU / "data"
 KATALOG_WYNIKOW = KATALOG_PROJEKTU / "output"
+
+# Logger przypisany do aktualnego modułu.
+logger = logging.getLogger(__name__)
 
 
 def utworz_stan() -> dict:
@@ -73,6 +76,7 @@ def wczytaj_w_menu(stan: dict) -> None:
             return
         dane = wczytaj_dane(sciezka)
     except BladWczytywania as blad:
+        logger.error("Błąd wczytywania: %s", blad)
         print(f"Błąd wczytywania: {blad}")
         return
     stan['nazwa_pliku'] = sciezka.name
@@ -81,6 +85,7 @@ def wczytaj_w_menu(stan: dict) -> None:
     stan['raport'] = None
     stan['czas_walidacji'] = None
     stan['czas_analizy'] = None
+    logger.info("Wczytano %d rekordów z pliku %s", len(dane), sciezka.name)
     print(f"Wczytano {len(dane)} rekordów z pliku {sciezka.name}.")
 
 
@@ -112,6 +117,14 @@ def wykonaj_walidacje(stan: dict) -> None:
     stan['walidacja'] = wynik
     stan['raport'] = None
     stan['czas_analizy'] = None
+    logger.info(
+        "Walidacja %s: sprawdzono %d, poprawne %d, odrzucone %d (%.4f s)",
+        stan['nazwa_pliku'], wynik['liczba_wszystkich'], len(wynik['poprawne']),
+        len(wynik['odrzucone']), stan['czas_walidacji'],
+    )
+    if not wynik['odrzucone'].empty:
+        logger.warning("Odrzucono %d rekordów z pliku %s",
+                       len(wynik['odrzucone']), stan['nazwa_pliku'])
     print(f"\nSprawdzono: {wynik['liczba_wszystkich']}")
     print(f"Poprawne: {len(wynik['poprawne'])}")
     print(f"Odrzucone: {len(wynik['odrzucone'])}")
@@ -137,6 +150,11 @@ def wykonaj_analize(stan: dict) -> None:
     raport = analizuj_sprzedaz(stan['walidacja']['poprawne'])
     stan['czas_analizy'] = time.perf_counter() - poczatek
     stan['raport'] = raport
+    logger.info(
+        "Analiza %s: %d transakcji, przychód %.2f zł (%.4f s)",
+        stan['nazwa_pliku'], raport['liczba_transakcji'], raport['przychod'],
+        stan['czas_analizy'],
+    )
     print(f"\nLiczba transakcji: {raport['liczba_transakcji']}")
     print(f"Sprzedane sztuki: {raport['sprzedane_sztuki']}")
     print(f"Przychód: {raport['przychod']:.2f} zł")
@@ -193,8 +211,10 @@ def eksportuj_w_menu(stan: dict) -> None:
         else:
             zapisz_odrzucone(stan['walidacja']['odrzucone'], sciezka)
     except BladEksportu as blad:
+        logger.error("Błąd eksportu do %s: %s", sciezka, blad)
         print(f"Błąd eksportu: {blad}")
         return
+    logger.info("Zapisano plik: %s", sciezka)
     print(f"Zapisano plik: {sciezka}")
 
 
@@ -258,7 +278,16 @@ def uruchom() -> None:
 
 
 if __name__ == "__main__":
+    konfiguruj_logger()
     try:
+        logger.info("Uruchomiono aplikację DataProcessor")
         uruchom()
+        logger.info("Zakończono pracę aplikacji DataProcessor")
     except (KeyboardInterrupt, EOFError):
+        logger.warning("Przerwano działanie aplikacji")
         print("\nPrzerwano działanie aplikacji.")
+    except Exception:
+        logger.exception("Nieoczekiwany błąd aplikacji")
+        raise
+
+

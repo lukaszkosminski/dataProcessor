@@ -1,12 +1,15 @@
 """Walidacja danych transakcyjnych z zachowaniem przyczyn odrzucenia."""
 
+import logging
+import re
 from datetime import date
 from decimal import Decimal, InvalidOperation
-import re
 
 import pandas as pd
 
 from loader import WYMAGANE_KOLUMNY
+
+logger = logging.getLogger(__name__)
 
 
 def _dodatnia_liczba_calkowita(wartosc: str) -> int | None:
@@ -60,6 +63,7 @@ def sprawdz_dane(dane: pd.DataFrame) -> dict:
     Raises:
         ValueError: Jeśli wejściowa ramka nie zawiera wymaganych kolumn.
     """
+    logger.info("Rozpoczęcie walidacji %d rekordów", len(dane))
     brakujace = set(WYMAGANE_KOLUMNY) - set(dane.columns)
     if brakujace:
         raise ValueError(f"Brak wymaganych kolumn: {', '.join(sorted(brakujace))}")
@@ -118,6 +122,13 @@ def sprawdz_dane(dane: pd.DataFrame) -> dict:
                 "cena_jednostkowa": cena,
             })
 
+    logger.info(
+        "Zakończono walidację: poprawne %d, odrzucone %d",
+        len(poprawne),
+        len(odrzucone),
+    )
+
+    
     return dict(
         poprawne=pd.DataFrame(poprawne, columns=WYMAGANE_KOLUMNY),
         odrzucone=pd.DataFrame(
