@@ -74,7 +74,14 @@ def wczytaj_w_menu(stan: dict) -> None:
         sciezka = wybierz_plik()
         if sciezka is None:
             return
+        # rozpoczęcie pomiaru
+        start = time.perf_counter()
+        # wykonanie właściwej operacji
         dane = wczytaj_dane(sciezka)
+        # obliczanie czasu wykonania
+        czas = time.perf_counter() - start
+        # zapisanie wyniku pomiaru
+        logger.info("Czas wczytywania: %.4f s", czas)
     except BladWczytywania as blad:
         logger.error("Błąd wczytywania: %s", blad)
         print(f"Błąd wczytywania: {blad}")
@@ -114,13 +121,16 @@ def wykonaj_walidacje(stan: dict) -> None:
     poczatek = time.perf_counter()
     wynik = sprawdz_dane(stan['dane'])
     stan['czas_walidacji'] = time.perf_counter() - poczatek
+
+    logger.info("Czas walidacji: %.4f s", stan['czas_walidacji'])
+
     stan['walidacja'] = wynik
     stan['raport'] = None
     stan['czas_analizy'] = None
     logger.info(
-        "Walidacja %s: sprawdzono %d, poprawne %d, odrzucone %d (%.4f s)",
+        "Walidacja %s: sprawdzono %d, poprawne %d, odrzucone %d",
         stan['nazwa_pliku'], wynik['liczba_wszystkich'], len(wynik['poprawne']),
-        len(wynik['odrzucone']), stan['czas_walidacji'],
+        len(wynik['odrzucone']),
     )
     if not wynik['odrzucone'].empty:
         logger.warning("Odrzucono %d rekordów z pliku %s",
@@ -149,11 +159,13 @@ def wykonaj_analize(stan: dict) -> None:
     poczatek = time.perf_counter()
     raport = analizuj_sprzedaz(stan['walidacja']['poprawne'])
     stan['czas_analizy'] = time.perf_counter() - poczatek
+
+    logger.info("Czas analizy: %.4f s", stan['czas_analizy'])
+
     stan['raport'] = raport
     logger.info(
-        "Analiza %s: %d transakcji, przychód %.2f zł (%.4f s)",
+        "Analiza %s: %d transakcji, przychód %.2f zł",
         stan['nazwa_pliku'], raport['liczba_transakcji'], raport['przychod'],
-        stan['czas_analizy'],
     )
     print(f"\nLiczba transakcji: {raport['liczba_transakcji']}")
     print(f"Sprzedane sztuki: {raport['sprzedane_sztuki']}")
