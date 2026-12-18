@@ -1,5 +1,6 @@
 from loader import lista_plikow
 
+
 def test_lista_plikow(tmp_path):
 
     (tmp_path / "sprzedaz.csv").touch()
