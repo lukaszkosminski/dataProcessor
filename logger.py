@@ -19,13 +19,10 @@ def konfiguruj_logger() -> None:
     # plik = logging.FileHandler(KATALOG_LOGOW / "app.log", encoding="utf-8")
     plik = RotatingFileHandler(
         KATALOG_LOGOW / "app.log",
-
         # rozmiar uruchamiający rotację (w bajtach)
         maxBytes=500,
-
         # maksymalna liczba plików archiwalnych
         backupCount=3,
-
         encoding="utf-8",
     )
     plik.setLevel(logging.DEBUG)

@@ -104,23 +104,29 @@ def sprawdz_dane(dane: pd.DataFrame) -> dict:
 
         cena = _poprawna_cena(rekord["cena_jednostkowa"])
         if cena is None:
-            bledy.append("Cena musi być dodatnią liczbą z maksymalnie 2 miejscami po kropce")
+            bledy.append(
+                "Cena musi być dodatnią liczbą z maksymalnie 2 miejscami po kropce"
+            )
 
         if bledy:
-            odrzucone.append({
-                "wiersz_csv": numer_wiersza,
-                **{kolumna: rekord[kolumna] for kolumna in WYMAGANE_KOLUMNY},
-                "przyczyna": "; ".join(bledy),
-            })
+            odrzucone.append(
+                {
+                    "wiersz_csv": numer_wiersza,
+                    **{kolumna: rekord[kolumna] for kolumna in WYMAGANE_KOLUMNY},
+                    "przyczyna": "; ".join(bledy),
+                }
+            )
         else:
-            poprawne.append({
-                "id_transakcji": identyfikator,
-                "data": data_sprzedazy,
-                "produkt": produkt,
-                "kategoria": kategoria,
-                "ilosc": ilosc,
-                "cena_jednostkowa": cena,
-            })
+            poprawne.append(
+                {
+                    "id_transakcji": identyfikator,
+                    "data": data_sprzedazy,
+                    "produkt": produkt,
+                    "kategoria": kategoria,
+                    "ilosc": ilosc,
+                    "cena_jednostkowa": cena,
+                }
+            )
 
     logger.info(
         "Zakończono walidację: poprawne %d, odrzucone %d",
@@ -128,7 +134,6 @@ def sprawdz_dane(dane: pd.DataFrame) -> dict:
         len(odrzucone),
     )
 
-    
     return dict(
         poprawne=pd.DataFrame(poprawne, columns=WYMAGANE_KOLUMNY),
         odrzucone=pd.DataFrame(

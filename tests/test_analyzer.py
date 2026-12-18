@@ -32,7 +32,11 @@ def test_produkty_posortowane_malejaco_po_przychodzie(dane_sprzedazowe):
     produkty = analizuj_sprzedaz(_po_walidacji(dane_sprzedazowe))["wedlug_produktow"]
 
     assert produkty["produkt"].tolist() == ["Monitor", "Krzesło", "Mysz"]
-    assert produkty["przychod_zl"].tolist() == [Decimal("500"), Decimal("300"), Decimal("100")]
+    assert produkty["przychod_zl"].tolist() == [
+        Decimal("500"),
+        Decimal("300"),
+        Decimal("100"),
+    ]
     assert list(produkty.columns) == ["produkt", "sprzedane_sztuki", "przychod_zl"]
 
 

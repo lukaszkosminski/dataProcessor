@@ -34,7 +34,6 @@ def pokaz_statystyki():
     """Wyświetla statystyki działania aplikacji"""
 
     for nazwa, dane in STATYSTYKI.items():
-
         # procent nieudanych operacji
         procent = dane["bledy"] / dane["wywolania"] * 100
 
