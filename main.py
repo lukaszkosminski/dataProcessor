@@ -15,7 +15,7 @@ from logger import konfiguruj_logger
 from monitor import pokaz_statystyki, rejestruj_operacje
 from validator import sprawdz_dane
 
-KATALOG_PROJEKTU = Path(__file__).resolve().parent
+KATALOG_PROJEKTU = Path.cwd()
 KATALOG_DANYCH = KATALOG_PROJEKTU / "data"
 KATALOG_WYNIKOW = KATALOG_PROJEKTU / "output"
 
@@ -317,7 +317,7 @@ def uruchom() -> None:
             operacja(stan)
 
 
-if __name__ == "__main__":
+def main() -> None:
     konfiguruj_logger()
     logger.info("Uruchomiono aplikację DataProcessor")
 
@@ -327,11 +327,12 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, EOFError):
         logger.warning("Przerwano działanie aplikacji")
         print("\nPrzerwano działanie aplikacji.")
-    except Exception:
-        logger.exception("Nieoczekiwany błąd aplikacji")
-        raise
 
     finally:
         pokaz_statystyki()
 
         logger.info("Zakończono pracę aplikacji DataProcessor")
+
+
+if __name__ == "__main__":
+    main()
