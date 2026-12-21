@@ -12,13 +12,13 @@ from validator import sprawdz_dane
 KATALOG_DANYCH = Path(__file__).resolve().parents[1] / "data"
 print(KATALOG_DANYCH)
 
+
 # testowanie istniejących plików csv
 @pytest.mark.parametrize(
     "nazwa, poprawne, odrzucone",
     [
         ("sales_valid.csv", 200, 0),
         ("sales_invalid.csv", 160, 40),
-
     ],
 )
 def test_pelny_proces(tmp_path, nazwa, poprawne, odrzucone):
