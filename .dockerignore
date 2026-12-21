@@ -1,0 +1,35 @@
+# kontrola wersji
+.git/
+.github/
+
+# Środowisko wirtualne
+.venv/
+
+# Pliki tymczasowe Pythona
+__pycache__/
+*.pyc
+*.pyo
+
+# Testowanie
+tests/
+.pytest_cache/
+.coverage
+.coverage.*
+reports/
+htmlcov/
+coverage.xml
+
+# Ruff
+.ruff_cache/
+
+# Budowanie pakietów
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# Logi
+logs/
+*.log
+*.log.*
